@@ -1,4 +1,19 @@
 (function(){
+  function unlock(){
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (window.__rfSound === false) return;
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    try {
+      var c = window.__rfCtx; if (!c) { c = new A(); window.__rfCtx = c; }
+      if (c.state !== 'running') {
+        c.resume();
+        var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
+      }
+    } catch (e) {}
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+})();
+(function(){
 class DCLogic{
   constructor(props){this.props=props||{};this.state={};this._r=null;}
   setState(s){Object.assign(this.state,s);if(this._r)this._r();}
@@ -110,7 +125,7 @@ class BlobLogic extends DCLogic {
     } catch (x) {}
   }
   reduced() {
-    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return false;
   }
   set(v) {
     const k = this.K;

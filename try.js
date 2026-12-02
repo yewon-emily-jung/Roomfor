@@ -1,6 +1,9 @@
 (function () {
   'use strict';
-  var RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Reduce Motion softens the motion here instead of switching it off. These rooms are made of motion. */
+  var RM = false;
+  var CALM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SP = CALM ? 0.5 : 1;
 
   /* ---------- shared audio ---------- */
   function ac() {
@@ -460,7 +463,7 @@
       ctx.beginPath(); ctx.ellipse(-8, -8, 3, 5, 0, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.ellipse(8, -8, 3, 5, 0, 0, 7); ctx.fill();
       ctx.restore();
-      if (!RM) { j.y -= 0.18 + p * 0.25; j.x += Math.sin(t * 0.3 + j.ph) * 0.15; if (j.y < -70) { j.y = LH + 60; j.x = 60 + Math.random() * (LW - 120); } }
+      if (!RM) { j.y -= (0.18 + p * 0.25) * SP; j.x += Math.sin(t * 0.3 + j.ph) * 0.15 * SP; if (j.y < -70) { j.y = LH + 60; j.x = 60 + Math.random() * (LW - 120); } }
     }
     function frame(now) {
       raf = 0;
@@ -493,7 +496,7 @@
             if (Math.abs(dx) > 6) f.v = Math.sign(dx) * Math.max(Math.abs(f.v), 1.4);
             f.y += dy * 0.02;
           } else if (f.tx !== null) { f.tx = null; f.v = Math.sign(f.v) * (0.25 + Math.random() * 0.35); }
-          f.x += f.v;
+          f.x += f.v * SP;
           if (f.x > LW + 70) f.x = -70; if (f.x < -70) f.x = LW + 70;
           if (f.blink > 0) f.blink--; else if (Math.random() < 0.004) f.blink = 8;
         }
@@ -502,7 +505,7 @@
       if (!RM && Math.random() < 0.06) spawnBubble(Math.random() * LW, LH - 20);
       ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.4;
       bubbles = bubbles.filter(function (b) {
-        if (!RM) { b.y -= b.v; b.x += Math.sin(t * 3 + b.ph) * 0.3; }
+        if (!RM) { b.y -= b.v * SP; b.x += Math.sin(t * 3 + b.ph) * 0.3; }
         ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
         return b.y > -10;
       });
@@ -611,13 +614,13 @@
     function pathFrom(pts) { var i = 0; return BLOB.replace(/-?\d+(?:\.\d+)?/g, function () { var j = i++, p = pts[j >> 1]; return (j % 2 ? p.y : p.x).toFixed(2); }); }
     var baseD = pathFrom(P), basePath = new Path2D(baseD), tctx = document.createElement('canvas').getContext('2d');
     function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
-    var svg = el('svg', { viewBox: '-20 -10 300 220', style: 'width:100%;max-width:440px;height:auto;overflow:visible;transition:max-width .3s ease' });
+    var svg = el('svg', { viewBox: '15 18 230 172', style: 'width:100%;max-width:560px;height:auto;overflow:visible;transition:max-width .3s ease' });
     var defs = el('defs', {}, svg), cid = 'rfclip' + Math.floor(Math.random() * 1e6), cp = el('clipPath', { id: cid }, defs), cpath = el('path', {}, cp);
     var shadow = el('ellipse', { cx: 130, cy: 172, rx: 92, ry: 9, fill: 'rgba(41,45,67,0.12)' }, svg);
     var drops = el('g', {}, svg);
     var g = el('g', { tabindex: '0', role: 'button', 'aria-label': 'Slime. Press Space or Enter, or press and drag to stretch it.', style: 'cursor:grab;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none' }, svg);
     var body = el('path', {}, g), inner = el('g', { 'clip-path': 'url(#' + cid + ')' }, g);
-    var shine = el('ellipse', { rx: 20, ry: 9, fill: '#FFFFFF', opacity: 0.35 }, g);
+    var shine = el('ellipse', { rx: 20, ry: 9, fill: '#FFFFFF', opacity: 0.35 }, inner);
     var e1 = el('ellipse', { rx: 5, ry: 8 }, g), e2 = el('ellipse', { rx: 5, ry: 8 }, g);
     var say = document.createElement('p'); say.setAttribute('aria-hidden', 'true');
     say.style.cssText = 'margin:4px 0 0;height:26px;font-weight:700;font-size:20px;color:#292D43;transition:opacity .2s';
@@ -651,7 +654,7 @@
       var eye = color === '#292D43' ? '#FAF9F5' : '#292D43', a = def(127.5, 97.5), b = def(150, 97.5), ry = held ? 3 : 8;
       e1.setAttribute('cx', a.x); e1.setAttribute('cy', a.y); e2.setAttribute('cx', b.x); e2.setAttribute('cy', b.y);
       [e1, e2].forEach(function (e) { e.setAttribute('ry', ry); e.setAttribute('fill', eye); });
-      var sh = def(95, 70); shine.setAttribute('cx', sh.x); shine.setAttribute('cy', sh.y); shine.setAttribute('transform', 'rotate(-25 ' + sh.x + ' ' + sh.y + ')');
+      var sh = def(112, 76); shine.setAttribute('cx', sh.x); shine.setAttribute('cy', sh.y); shine.setAttribute('transform', 'rotate(-25 ' + sh.x + ' ' + sh.y + ')');
       shine.setAttribute('opacity', type === 'stretch' || type === 'splash' ? 0.5 : type === 'squish' ? 0.22 : 0.3);
       shadow.setAttribute('rx', 92 + st.sq * 40);
       items.forEach(function (it) {
@@ -788,7 +791,7 @@
       b.style.background = s[1]; b.setAttribute('aria-label', s[0]); b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); cg.appendChild(b);
     });
     group('type', function (v) { type = v; desc.textContent = SL[v].desc; makeItems(); render(); forceAc(); snd('press'); speak(SL[v].words[0]); });
-    group('size', function (v) { size = v; svg.style.maxWidth = v === 'mini' ? '220px' : '440px'; });
+    group('size', function (v) { size = v; svg.style.maxWidth = v === 'mini' ? '230px' : '560px'; });
     group('color', function (v) { color = v; render(); });
     desc.textContent = SL[type].desc; makeItems(); render();
   }
