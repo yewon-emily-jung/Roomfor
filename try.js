@@ -55,7 +55,7 @@
   function Paper(root) {
     var cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
     var input = root.querySelector('input'), msg = root.querySelector('[data-msg]');
-    var btnGo = root.querySelector('[data-act="release"]'), btnNew = root.querySelector('[data-act="new"]');
+    var btnGo = root.querySelector('[data-act="release"]'), btnNew = root.querySelector('[data-act="new"]'), after = root.querySelector('[data-after]');
     var LW = 520, LH = 380, S = 2, W = 360, H = 250;
     var tex = document.createElement('canvas'); tex.width = W * S; tex.height = H * S;
     var tctx = tex.getContext('2d');
@@ -123,7 +123,7 @@
       released = false; torn = false;
       var m = mul(mat(1, 0, 0, 1, (LW - W) / 2, (LH - H) / 2 - 6), mul(mat(1, 0, 0, 1, W / 2, H / 2), mul(mat(Math.cos(-0.025), Math.sin(-0.025), -Math.sin(-0.025), Math.cos(-0.025), 0, 0), mat(1, 0, 0, 1, -W / 2, -H / 2))));
       pieces = [{ poly: [{ x: 0, y: 0, t: false }, { x: W, y: 0, t: false }, { x: W, y: H, t: false }, { x: 0, y: H, t: false }], m: m, vx: 0, vy: 0, vr: 0, alpha: 1, life: 0 }];
-      input.disabled = false; btnGo.hidden = true; btnNew.hidden = true; msg.textContent = '';
+      input.disabled = false; btnGo.hidden = true; btnNew.hidden = true; msg.textContent = ''; after.hidden = true;
       cv.setAttribute('aria-label', 'A sheet of paper with your thought on it. Press Enter to tear it.');
       drawTex(); draw();
     }
@@ -243,7 +243,10 @@
       draw();
       if (released && pieces.every(function (p) { return p.alpha <= 0; })) {
         running = false;
-        msg.textContent = 'Gone. Nothing was saved or sent.';
+        msg.textContent = '';
+        var lines = ['That thought feels a little lighter now.', 'You made some room for something new.', 'You do not have to carry it right now.', 'Breathe out. That was a kind thing to do for yourself.', 'It is okay to let things go.', 'Whatever it was, you showed up for yourself today.'];
+        after.querySelector('[data-after-msg]').textContent = lines[Math.floor(Math.random() * lines.length)];
+        after.hidden = false;
         btnNew.hidden = false; btnNew.focus({ preventScroll: true });
         return;
       }
@@ -614,7 +617,7 @@
     function pathFrom(pts) { var i = 0; return BLOB.replace(/-?\d+(?:\.\d+)?/g, function () { var j = i++, p = pts[j >> 1]; return (j % 2 ? p.y : p.x).toFixed(2); }); }
     var baseD = pathFrom(P), basePath = new Path2D(baseD), tctx = document.createElement('canvas').getContext('2d');
     function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
-    var svg = el('svg', { viewBox: '15 18 230 172', style: 'width:100%;max-width:560px;height:auto;overflow:visible;transition:max-width .3s ease' });
+    var svg = el('svg', { viewBox: '36 26 188 152', style: 'width:100%;max-width:min(100%, 560px);height:auto;overflow:visible;transition:max-width .3s ease' });
     var defs = el('defs', {}, svg), cid = 'rfclip' + Math.floor(Math.random() * 1e6), cp = el('clipPath', { id: cid }, defs), cpath = el('path', {}, cp);
     var shadow = el('ellipse', { cx: 130, cy: 172, rx: 92, ry: 9, fill: 'rgba(41,45,67,0.12)' }, svg);
     var drops = el('g', {}, svg);
@@ -791,7 +794,7 @@
       b.style.background = s[1]; b.setAttribute('aria-label', s[0]); b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); cg.appendChild(b);
     });
     group('type', function (v) { type = v; desc.textContent = SL[v].desc; makeItems(); render(); forceAc(); snd('press'); speak(SL[v].words[0]); });
-    group('size', function (v) { size = v; svg.style.maxWidth = v === 'mini' ? '230px' : '560px'; });
+    group('size', function (v) { size = v; svg.style.maxWidth = v === 'mini' ? '45%' : 'min(100%, 560px)'; });
     group('color', function (v) { color = v; render(); });
     desc.textContent = SL[type].desc; makeItems(); render();
   }

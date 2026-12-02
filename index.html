@@ -66,9 +66,9 @@ html{scroll-behavior:smooth}
 <!-- ROOMS -->
 <div style="background:#7AE1CB;padding:88px 0">
 <div style="max-width:1320px;margin:0 auto;padding:0 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:40px">
-<div style="display:flex;flex-direction:column;gap:12px;max-width:680px">
-<h2 style="text-wrap:balance;margin:0;font-weight:700;font-size:46px;line-height:1.12;letter-spacing:-1px">Sometimes, you just want to play.</h2>
-<p style="margin:0;color:#292D43">What sounds nice right now? Four rooms are on the way. Pick one today and a different one tomorrow. Go ahead and squish the blobs. Each one feels a little different.</p>
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="text-wrap:balance;margin:0;font-weight:700;font-size:clamp(40px,5.2vw,68px);line-height:1.05;letter-spacing:-1.5px">Sometimes, you just want to play.</h2>
+<p style="margin:0;color:#292D43;font-size:21px;max-width:900px"><span style="display:block">What sounds nice right now? Four rooms are on the way.</span><span style="display:block">Pick one today and a different one tomorrow.</span><span style="display:block">Go ahead and squish the blobs. Each one feels a little different.</span></p>
 <button type="button" class="btn-line" data-sound-toggle aria-pressed="true" style="align-self:flex-start;margin-top:4px;background:transparent;color:#292D43;font-family:'Gabarito',system-ui,sans-serif;font-weight:600;font-size:15px;padding:8px 18px;border-radius:999px;border:2px solid #292D43;cursor:pointer">Sound on</button>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px">
@@ -121,6 +121,11 @@ html{scroll-behavior:smooth}
 .rf-sw{width:34px;height:34px;border-radius:50%;border:3px solid #FFFFFF;box-shadow:0 0 0 2px #292D43;cursor:pointer;padding:0}
 .rf-sw[aria-pressed="true"]{box-shadow:0 0 0 4px #292D43}
 .rf-sw:focus-visible{outline:3px solid #292D43;outline-offset:4px}
+[data-after][hidden]{display:none !important}
+@keyframes rfRise{0%{transform:translateY(24px) scale(.7);opacity:0}60%{transform:translateY(-6px) scale(1.05);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes rfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+[data-after]:not([hidden]) [data-after-blob]{animation:rfRise .7s ease-out,rfFloat 3s ease-in-out .7s infinite}
+[data-after]:not([hidden]) [data-after-msg]{animation:rfPop .5s ease-out .25s both}
 [data-breath]{transition-property:transform;transition-timing-function:ease-in-out;transform:scale(.9)}
 @keyframes rfWobble{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.06)}50%{transform:rotate(10deg) scale(1.06)}75%{transform:rotate(-6deg) scale(1.03)}}
 @media (prefers-reduced-motion: reduce){.rf-rolling{animation:rfWobble .9s ease-in-out}}
@@ -141,7 +146,7 @@ html{scroll-behavior:smooth}
 <p style="margin:0;font-size:16px"><span style="display:block">Drag across the paper to tear along your line.</span><span style="display:block">Tap a spot to rip from there.</span></p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="rf-act" data-act="release" hidden>Let it go</button><button type="button" class="rf-act light" data-act="new" hidden>New sheet</button><span data-msg aria-live="polite" style="font-weight:600"></span></div>
 </div>
-<div style="flex:1.4 1 360px;min-width:0"><canvas tabindex="0" role="img" style="width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;border-radius:24px"></canvas></div>
+<div style="flex:1.4 1 360px;min-width:0;position:relative"><div data-after hidden style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;pointer-events:none"><div data-after-blob style="width:clamp(130px,16vw,210px)"><svg aria-hidden="true" viewBox="20 8 135 112" style="width:100%;height:auto;display:block"><path d="M43 77 C25 53 48 31 73 40 C90 18 121 13 133 42 C148 55 156 78 135 94 C114 111 93 94 77 103 C51 114 28 94 43 77Z" fill="#FAF9F5"/><ellipse cx="88" cy="62" rx="4" ry="6.5" fill="#292D43"/><ellipse cx="106" cy="62" rx="4" ry="6.5" fill="#292D43"/></svg></div><div data-after-msg style="font-weight:700;font-size:clamp(22px,3.2vw,40px);line-height:1.15;letter-spacing:-0.5px;max-width:520px;text-wrap:balance"></div><div style="font-size:16px;font-weight:600">Nothing was saved or sent.</div></div><canvas tabindex="0" role="img" style="width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;border-radius:24px"></canvas></div>
 </div>
 
 <div id="try-sensory" data-try="slime" style="background:#FFD94F;border-radius:32px;padding:32px;display:flex;flex-wrap:wrap;gap:28px;align-items:center;scroll-margin-top:24px">
@@ -157,7 +162,7 @@ html{scroll-behavior:smooth}
 <div style="display:flex;flex-direction:column;gap:8px"><div style="font-weight:600;font-size:16px">Color</div><div role="group" aria-label="Color" style="display:flex;gap:8px;flex-wrap:wrap" data-group="color"></div></div>
 </div>
 </div>
-<div style="flex:1.4 1 360px;min-width:0;background:#FFFFFF;border-radius:28px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px;overflow:hidden" data-stage></div>
+<div style="flex:1.4 1 360px;min-width:0;background:#FFFFFF;border-radius:28px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(240px,34vw,380px);overflow:hidden" data-stage></div>
 </div>
 
 <div id="try-dice" data-try="dice" style="background:#FF9F8B;border-radius:32px;padding:32px;display:flex;flex-wrap:wrap;gap:28px;align-items:center;scroll-margin-top:24px">
@@ -285,19 +290,19 @@ html{scroll-behavior:smooth}
 <p style="margin:0;color:#E4E2EC"><span style="display:block">Join as a First Explorer to hear when the doors open.</span><span style="display:block">Or tell us what you would love to find inside.</span></p>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
-<div style="background:#FFFFFF;color:#292D43;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<div style="background:#FFD94F;color:#292D43;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <h3 style="margin:0;font-weight:700;font-size:26px">Become a First Explorer</h3>
-<p style="margin:0;color:#3D4260"><span style="display:block">Leave your email to get early access and launch updates.</span><span style="display:block">We only use it for that.</span></p>
+<p style="margin:0;color:#292D43"><span style="display:block">Leave your email to get early access and launch updates.</span><span style="display:block">We only use it for that.</span></p>
 <a class="btn-ink" href="https://forms.gle/VUXKWMkT1VxD8uZW7" style="display:inline-block;background:#292D43;color:#FAF9F5;text-decoration:none;font-weight:600;font-size:17px;padding:14px 26px;border-radius:999px;margin-top:4px">Join the waitlist</a>
 </div>
-<div style="background:#FFFFFF;color:#292D43;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<div style="background:#E57598;color:#292D43;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <h3 style="margin:0;font-weight:700;font-size:26px">Room for Your Ideas</h3>
-<p style="margin:0;color:#3D4260"><span style="display:block">One question.</span><span style="display:block">No name and no email.</span><span style="display:block">Tell us what you would love to see.</span></p>
+<p style="margin:0;color:#292D43"><span style="display:block">One question.</span><span style="display:block">No name and no email.</span><span style="display:block">Tell us what you would love to see.</span></p>
 <a class="btn-line" href="https://forms.gle/nUQo7UuZZq7nRDrW9" style="display:inline-block;background:transparent;color:#292D43;text-decoration:none;font-weight:600;font-size:17px;padding:12px 24px;border-radius:999px;border:2px solid #292D43;margin-top:4px">Share an idea</a>
 </div>
-<div style="background:#FFFFFF;color:#292D43;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<div style="background:#A992F0;color:#292D43;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <h3 style="margin:0;font-weight:700;font-size:26px">Follow along</h3>
-<p style="margin:0;color:#3D4260">Peek at what we are building and say hi on Instagram.</p>
+<p style="margin:0;color:#292D43">Peek at what we are building and say hi on Instagram.</p>
 <a class="btn-line" href="https://www.instagram.com/roomfor.app" style="display:inline-block;background:transparent;color:#292D43;text-decoration:none;font-weight:600;font-size:17px;padding:12px 24px;border-radius:999px;border:2px solid #292D43;margin-top:4px">@roomfor.app</a>
 </div>
 </div>
